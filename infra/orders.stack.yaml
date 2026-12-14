@@ -1,0 +1,14 @@
+apiVersion: spokeops.cloud/v1
+kind: Stack
+metadata:
+  baseName: ordersinfra
+spec:
+  spoke: test-spoke
+  customSet:
+    members:
+      - role: store
+        blueprintId: bp-storage-account
+        config:
+          location: centralus
+          tags:
+            app: orders
