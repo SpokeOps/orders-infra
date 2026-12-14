@@ -1,0 +1,21 @@
+on: pull_request
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    permissions: { id-token: write, contents: read, pull-requests: write }
+    env:
+      SPOKEOPS_CLIENT_ID: ${{ vars.SPOKEOPS_PLAN_CLIENT_ID }}
+      SPOKEOPS_TENANT_ID: ${{ vars.SPOKEOPS_TENANT_ID }}
+      SPOKEOPS_IDENTITY: ${{ vars.SPOKEOPS_PLAN_IDENTITY }}
+      SPOKEOPS_SCOPE: ${{ vars.SPOKEOPS_SCOPE }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - uses: spokeops/spokeops-action@4e291e304ff1da0b47b6d3c7a53c1becad9d7ab1 # v1.10.0
+        with:
+          command: plan
+          workspace: ${{ vars.SPOKEOPS_WORKSPACE }}
+          file: infra/orders.stack.yaml
+          detailed-exitcode: "true"
+          allow-exit-codes: "40,41"
+        env:
+          GITHUB_TOKEN: ${{ github.token }}

@@ -1,0 +1,24 @@
+on:
+  push:
+    branches: [main]
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    concurrency:
+      group: spokeops-apply-infra/orders.stack.yaml
+      cancel-in-progress: false
+    permissions: { id-token: write, contents: read }
+    environment: dev
+    env:
+      SPOKEOPS_CLIENT_ID: ${{ vars.SPOKEOPS_DEPLOY_CLIENT_ID }}
+      SPOKEOPS_TENANT_ID: ${{ vars.SPOKEOPS_TENANT_ID }}
+      SPOKEOPS_IDENTITY: ${{ vars.SPOKEOPS_DEPLOY_IDENTITY }}
+      SPOKEOPS_SCOPE: ${{ vars.SPOKEOPS_SCOPE }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - uses: spokeops/spokeops-action@4e291e304ff1da0b47b6d3c7a53c1becad9d7ab1 # v1.10.0
+        with:
+          command: apply
+          workspace: ${{ vars.SPOKEOPS_WORKSPACE }}
+          file: infra/orders.stack.yaml
+          propose-if-required: "true"
